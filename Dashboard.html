@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Develop - Student Portal</title>
+
+  <style>
+    /* ====== GLOBAL STYLES ====== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top left, #3a7bd5, #141e30);
+      color: #f9fbff;
+      display: flex;
+      flex-direction: column;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    /* ====== NAVBAR ====== */
+    .navbar {
+      width: 100%;
+      padding: 0.75rem 5vw;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(10, 18, 40, 0.92);
+      backdrop-filter: blur(14px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #4facfe, #00f2fe);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: #08101f;
+      box-shadow: 0 0 18px rgba(0, 242, 254, 0.5);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+    }
+
+    .brand-text span:first-child {
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-size: 0.85rem;
+    }
+
+    .brand-text span:last-child {
+      font-size: 0.7rem;
+      opacity: 0.75;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.5rem;
+      align-items: center;
+    }
+
+    .nav-links a {
+      font-size: 0.9rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      position: relative;
+      padding-bottom: 0.2rem;
+      opacity: 0.85;
+    }
+
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 0;
+      height: 2px;
+      background: linear-gradient(90deg, #4facfe, #00f2fe);
+      transition: width 0.25s ease;
+    }
+
+    .nav-links a:hover::after,
+    .nav-links a.active::after {
+      width: 100%;
+    }
+
+    /* ====== LOGIN DROPDOWN ====== */
+    .login-wrapper {
+      position: relative;
+    }
+
+    .login-btn {
+      padding: 0.5rem 0.9rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: radial-gradient(circle at top left, #4facfe, #1f75ff);
+      color: #fff;
+      font-size: 0.8rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      box-shadow: 0 0 12px rgba(79, 172, 254, 0.55);
+    }
+
+    .login-btn span.icon {
+      font-size: 1rem;
+    }
+
+    /* Checkbox hack for dropdown */
+    #login-toggle {
+      display: none;
+    }
+
+    #login-toggle:checked ~ .login-dropdown {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .login-dropdown {
+      position: absolute;
+      right: 0;
+      margin-top: 0.5rem;
+      width: 320px;
+      background: rgba(8, 13, 30, 0.98);
+      border-radius: 18px;
+      box-shadow: 0 24px 40px rgba(0, 0, 0, 0.6);
+      padding: 1rem;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-8px);
+      transition: all 0.25s ease;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .login-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.4rem;
+      margin-bottom: 0.8rem;
+      background: rgba(255, 255, 255, 0.02);
+      padding: 0.25rem;
+      border-radius: 999px;
+    }
+
+    .login-tabs label {
+      font-size: 0.75rem;
+      text-align: center;
+      padding: 0.35rem 0;
+      border-radius: 999px;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      opacity: 0.75;
+      transition: all 0.2s ease;
+    }
+
+    /* Radio buttons for tabs */
+    #tab-admin,
+    #tab-user {
+      display: none;
+    }
+
+    #tab-admin:checked ~ .login-tabs label[for="tab-admin"],
+    #tab-user:checked ~ .login-tabs label[for="tab-user"] {
+      background: linear-gradient(135deg, #4facfe, #00f2fe);
+      color: #04101f;
+      opacity: 1;
+      font-weight: 700;
+    }
+
+    /* Tab content visibility */
+    .tab-content {
+      display: none;
+    }
+
+    #tab-admin:checked ~ .tab-content.admin,
+    #tab-user:checked ~ .tab-content.user {
+      display: block;
+    }
+
+    .login-title {
+      font-size: 0.78rem;
+      opacity: 0.8;
+      margin-bottom: 0.45rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .input-group {
+      margin-bottom: 0.6rem;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 0.7rem;
+      margin-bottom: 0.2rem;
+      opacity: 0.8;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 0.5rem 0.6rem;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(11, 21, 45, 0.9);
+      color: #f7f9ff;
+      font-size: 0.8rem;
+      outline: none;
+    }
+
+    .input-group input:focus {
+      border-color: #4facfe;
+      box-shadow: 0 0 0 1px rgba(79, 172, 254, 0.4);
+    }
+
+    .login-submit {
+      margin-top: 0.4rem;
+      width: 100%;
+      padding: 0.55rem;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(90deg, #4facfe, #00f2fe);
+      color: #03101f;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      font-size: 0.75rem;
+    }
+
+    .login-meta {
+      margin-top: 0.4rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.7rem;
+      opacity: 0.8;
+    }
+
+    .login-meta a {
+      color: #4facfe;
+      font-size: 0.7rem;
+    }
+
+    /* ====== MAIN LAYOUT ====== */
+    .main {
+      width: 100%;
+      flex: 1;
+      display: flex;
+      padding: 2rem 5vw 3rem;
+      gap: 2rem;
+    }
+
+    /* Left: hero content with cards */
+    .hero {
+      flex: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .hero-header {
+      max-width: 600px;
+    }
+
+    .hero-kicker {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #9ad7ff;
+      margin-bottom: 0.3rem;
+    }
+
+    .hero-title {
+      font-size: clamp(2rem, 3vw + 1rem, 2.7rem);
+      font-weight: 800;
+      line-height: 1.25;
+      text-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+      margin-bottom: 0.5rem;
+    }
+
+    .hero-sub {
+      font-size: 0.95rem;
+      opacity: 0.9;
+      max-width: 480px;
+    }
+
+    .hero-sub span {
+      color: #00f2fe;
+      font-weight: 600;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .card {
+      background: rgba(8, 15, 35, 0.96);
+      border-radius: 18px;
+      padding: 1rem;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      box-shadow: 0 18px 35px rgba(0, 0, 0, 0.55);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      width: 120%;
+      height: 120%;
+      top: -40%;
+      left: -60%;
+      background: radial-gradient(circle at top left, rgba(79, 172, 254, 0.16), transparent 55%);
+      opacity: 0.9;
+      pointer-events: none;
+    }
+
+    .card-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      opacity: 0.8;
+      margin-bottom: 0.4rem;
+    }
+
+    .card-main {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+    }
+
+    .card-body {
+      font-size: 0.78rem;
+      opacity: 0.85;
+      margin-bottom: 0.4rem;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.16rem 0.55rem;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 231, 255, 0.45);
+      font-size: 0.7rem;
+      color: #9be7ff;
+      background: rgba(18, 36, 64, 0.85);
+    }
+
+    .pill-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #00f2fe;
+      box-shadow: 0 0 8px rgba(0, 242, 254, 0.9);
+    }
+
+    .stats-row {
+      display: flex;
+      gap: 1rem;
+      margin-top: 0.4rem;
+      font-size: 0.75rem;
+      opacity: 0.9;
+    }
+
+    .stat-number {
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: #00f2fe;
+    }
+
+    /* ====== RIGHT: SECTION TABS ====== */
+    .sections-panel {
+      flex: 1.5;
+      background: rgba(6, 12, 32, 0.98);
+      border-radius: 22px;
+      padding: 1.2rem 1rem 1rem;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sections-panel::before {
+      content: "";
+      position: absolute;
+      width: 160%;
+      height: 160%;
+      top: -70%;
+      right: -80%;
+      background: radial-gradient(circle at top, rgba(0, 242, 254, 0.18), transparent 50%);
+      pointer-events: none;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.7rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .panel-header h3 {
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      opacity: 0.85;
+    }
+
+    .panel-badge {
+      font-size: 0.7rem;
+      padding: 0.18rem 0.5rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    /* Radio buttons for main sections */
+    #tab-home,
+    #tab-info,
+    #tab-academic,
+    #tab-projects {
+      display: none;
+    }
+
+    .section-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.3rem;
+      background: rgba(255, 255, 255, 0.03);
+      padding: 0.26rem;
+      border-radius: 999px;
+      position: relative;
+      z-index: 1;
+      margin-bottom: 0.7rem;
+    }
+
+    .section-tabs label {
+      font-size: 0.7rem;
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 0.35rem 0.1rem;
+      border-radius: 999px;
+      cursor: pointer;
+      opacity: 0.75;
+      transition: all 0.2s ease;
+    }
+
+    #tab-home:checked ~ .section-tabs label[for="tab-home"],
+    #tab-info:checked ~ .section-tabs label[for="tab-info"],
+    #tab-academic:checked ~ .section-tabs label[for="tab-academic"],
+    #tab-projects:checked ~ .section-tabs label[for="tab-projects"] {
+      background: linear-gradient(135deg, #4facfe, #00f2fe);
+      color: #04101f;
+      opacity: 1;
+      font-weight: 700;
+    }
+
+    .section-content {
+      position: relative;
+      z-index: 1;
+      margin-top: 0.7rem;
+      font-size: 0.78rem;
+      line-height: 1.4;
+      max-height: 260px;
+      overflow-y: auto;
+      padding-right: 0.3rem;
+    }
+
+    .section-pane {
+      display: none;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    #tab-home:checked ~ .section-content .home-pane,
+    #tab-info:checked ~ .section-content .info-pane,
+    #tab-academic:checked ~ .section-content .academic-pane,
+    #tab-projects:checked ~ .section-content .projects-pane {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .section-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 0.2rem;
+    }
+
+    .section-subtitle {
+      font-size: 0.72rem;
+      opacity: 0.8;
+      margin-bottom: 0.6rem;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .badge {
+      font-size: 0.7rem;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      background: rgba(10, 24, 60, 0.9);
+      border: 1px solid rgba(154, 231, 255, 0.3);
+      color: #9be7ff;
+    }
+
+    .timeline {
+      margin-top: 0.3rem;
+      border-left: 1px solid rgba(255, 255, 255, 0.16);
+      padding-left: 0.6rem;
+    }
+
+    .timeline-item {
+      margin-bottom: 0.7rem;
+      position: relative;
+    }
+
+    .timeline-item::before {
+      content: "";
+      position: absolute;
+      left: -0.66rem;
+      top: 0.15rem;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #00f2fe;
+      box-shadow: 0 0 10px rgba(0, 242, 254, 0.9);
+    }
+
+    .timeline-title {
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .timeline-meta {
+      font-size: 0.7rem;
+      opacity: 0.75;
+      margin-bottom: 0.14rem;
+    }
+
+    .timeline-body {
+      font-size: 0.74rem;
+      opacity: 0.9;
+    }
+
+    /* ====== FOOTER ====== */
+    .footer {
+      padding: 0.7rem 5vw 1rem;
+      font-size: 0.72rem;
+      opacity: 0.8;
+      display: flex;
+      justify-content: space-between;
+      color: #e0ecff;
+    }
+
+    .footer span.highlight {
+      color: #00f2fe;
+      font-weight: 600;
+    }
+
+    /* ====== RESPONSIVE ====== */
+    @media (max-width: 960px) {
+      .main {
+        flex-direction: column;
+      }
+
+      .sections-panel {
+        order: 2;
+      }
+
+      .hero {
+        order: 1;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .nav-links {
+        display: none;
+      }
+
+      .navbar {
+        padding-inline: 1rem;
+      }
+
+      .main {
+        padding-inline: 1rem;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .sections-panel {
+        padding-inline: 0.8rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- ====== NAVBAR ====== -->
+  <header class="navbar">
+    <div class="brand">
+      <div class="brand-logo">D</div>
+      <div class="brand-text">
+        <span>Develop</span>
+        <span>Student Portal</span>
+      </div>
+    </div>
+
+    <nav class="nav-links">
+      <a href="./Dashboard.html" class="active">Home</a>
+      <a href="./Web.html">Info</a>
+      <a href="./academic.html">Academic</a>
+      <a href="./projects.html">Projects</a>
+    </nav>
+
+    <div class="login-wrapper">
+      <!-- Checkbox toggler for dropdown -->
+      <input type="checkbox" id="login-toggle" />
+      <a href="./index.html" class="login-btn" style="text-decoration: none;">
+      <span class="icon">🔓</span>
+      <span>Logout</span>
+      </a>
+
+      <!-- Login dropdown with Admin/User tabs -->
+      <div class="login-dropdown">
+        <!-- Radio buttons for Admin/User -->
+        <input type="radio" name="login-tab" id="tab-admin" checked />
+        <input type="radio" name="login-tab" id="tab-user" />
+
+        <div class="login-tabs">
+          <label for="tab-admin">Admin</label>
+          <label for="tab-user">User</label>
+        </div>
+
+        <!-- ADMIN LOGIN -->
+        <div class="tab-content admin">
+          <div class="login-title">Admin access</div>
+
+          <form>
+            <div class="input-group">
+              <label for="admin-id">Admin ID</label>
+              <input type="text" id="admin-id" placeholder="admin@develop.in" />
+            </div>
+
+            <div class="input-group">
+              <label for="admin-pass">Password</label>
+              <input type="password" id="admin-pass" placeholder="••••••••" />
+            </div>
+
+            <button type="submit" class="login-submit">Sign in</button>
+          </form>
+
+          <div class="login-meta">
+            <span>Portal v1.0 &middot; DevOps</span>
+            <a href="#">Need help?</a>
+          </div>
+        </div>
+
+        <!-- USER LOGIN -->
+        <div class="tab-content user">
+          <div class="login-title">Student login</div>
+
+          <form>
+            <div class="input-group">
+              <label for="user-id">University ID</label>
+              <input type="text" id="user-id" placeholder="e.g., 230003000123" />
+            </div>
+
+            <div class="input-group">
+              <label for="user-pass">Password</label>
+              <input type="password" id="user-pass" placeholder="••••••••" />
+            </div>
+
+            <button type="submit" class="login-submit">Continue</button>
+          </form>
+
+          <div class="login-meta">
+            <span>New here? <a href="#">Activate account</a></span>
+            <a href="#">Forgot password?</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ====== MAIN CONTENT ====== -->
+  <main class="main">
+    <!-- LEFT SIDE: HERO + CARDS -->
+    <section class="hero" id="home">
+      <div class="hero-header">
+        <div class="hero-kicker">Welcome back, Developer</div>
+        <h1 class="hero-title">
+          All your campus life in one clean, modern dashboard.
+        </h1>
+        <p class="hero-sub">
+          Track <span>academics</span>, follow <span>project updates</span>, and stay synced with your institute from a single place.
+        </p>
+      </div>
+
+      <div class="hero-grid">
+        <!-- Info card -->
+        <article class="card" id="info">
+          <div class="card-title">Info</div>
+          <div class="card-main">Today on campus</div>
+          <p class="card-body">
+            Quick snapshot of announcements, events, and admin notes curated just for students.
+          </p>
+          <div class="pill">
+            <span class="pill-dot"></span>
+            Live announcements enabled
+          </div>
+        </article>
+
+        <!-- Academic card -->
+        <article class="card" id="academic">
+          <div class="card-title">Academic</div>
+          <div class="card-main">Attendance & grades</div>
+          <p class="card-body">
+            View semester-wise attendance, grade sheets, and upcoming exam schedules in seconds.
+          </p>
+          <div class="stats-row">
+            <div>
+              <div class="stat-number">8.6</div>
+              <div>Current SGPA</div>
+            </div>
+            <div>
+              <div class="stat-number">92%</div>
+              <div>Attendance</div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Projects card -->
+        <article class="card" id="projects">
+          <div class="card-title">Projects</div>
+          <div class="card-main">Build. Ship. Showcase.</div>
+          <p class="card-body">
+            Track milestones, mentor reviews, and deployment status of your mini and major projects.
+          </p>
+          <div class="pill">
+            <span class="pill-dot"></span>
+            3 active project tracks
+          </div>
+        </article>
+
+        <!-- Quick stats card -->
+        <article class="card">
+          <div class="card-title">Snapshot</div>
+          <div class="card-main">Your week at a glance</div>
+          <div class="stats-row">
+            <div>
+              <div class="stat-number">5</div>
+              <div>Classes today</div>
+            </div>
+            <div>
+              <div class="stat-number">2</div>
+              <div>Deadlines</div>
+            </div>
+          </div>
+          <p class="card-body">
+            Timetable, lab sessions, and assignment due dates aligned in your calendar.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- RIGHT SIDE: SECTION PANEL -->
+    <aside class="sections-panel">
+      <div class="panel-header">
+        <h3>Portal Streams</h3>
+        <span class="panel-badge">Real-time · Synced</span>
+      </div>
+
+      <!-- Radio for the main section switch -->
+      <input type="radio" name="panel-tab" id="tab-home" checked />
+      <input type="radio" name="panel-tab" id="tab-info" />
+      <input type="radio" name="panel-tab" id="tab-academic" />
+      <input type="radio" name="panel-tab" id="tab-projects" />
+
+      <!-- Section tabs -->
+      <div class="section-tabs">
+        <label for="tab-home">Home</label>
+        <label for="tab-info">Info</label>
+        <label for="tab-academic">Academic</label>
+        <label for="tab-projects">Projects</label>
+      </div>
+
+      <!-- Section content -->
+      <div class="section-content">
+        <!-- HOME PANE -->
+        <div class="section-pane home-pane">
+          <div class="section-title">Home overview</div>
+          <p class="section-subtitle">
+            A personalised landing page that pulls your most important data to the top.
+          </p>
+
+          <div class="badge-row">
+            <div class="badge">Smart timetable</div>
+            <div class="badge">Notifications</div>
+            <div class="badge">Exam alerts</div>
+          </div>
+
+          <div class="timeline">
+            <div class="timeline-item">
+              <div class="timeline-title">First lecture begins</div>
+              <div class="timeline-meta">09:00 AM · C Programming Lab</div>
+              <div class="timeline-body">
+                Lab session on pointers and memory management. Make sure you push your code to GitHub.
+              </div>
+            </div>
+
+            <div class="timeline-item">
+              <div class="timeline-title">Assignment reminder</div>
+              <div class="timeline-meta">Today · DBMS mini project</div>
+              <div class="timeline-body">
+                ER diagram and schema submission due by 11:59 PM on the Develop portal.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- INFO PANE -->
+        <div class="section-pane info-pane">
+          <div class="section-title">Info & announcements</div>
+          <p class="section-subtitle">
+            Admin updates, circulars, and important information released for students.
+          </p>
+
+          <div class="timeline">
+            <div class="timeline-item">
+              <div class="timeline-title">Holiday notification</div>
+              <div class="timeline-meta">Admin · 23 Feb 2026</div>
+              <div class="timeline-body">
+                Campus will remain closed on Friday for the annual tech-fest inauguration.
+              </div>
+            </div>
+
+            <div class="timeline-item">
+              <div class="timeline-title">ID card update</div>
+              <div class="timeline-meta">Admin · This week</div>
+              <div class="timeline-body">
+                Students can collect updated RFID ID cards from the admin block between 10 AM and 4 PM.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ACADEMIC PANE -->
+        <div class="section-pane academic-pane">
+          <div class="section-title">Academic updates</div>
+          <p class="section-subtitle">
+            Grades, attendance, exam schedules, and subject-wise performance at one place.
+          </p>
+
+          <div class="badge-row">
+            <div class="badge">Internal marks</div>
+            <div class="badge">Attendance</div>
+            <div class="badge">Exam schedule</div>
+          </div>
+
+          <div class="timeline">
+            <div class="timeline-item">
+              <div class="timeline-title">Mid-term marks released</div>
+              <div class="timeline-meta">CSE · 3rd Semester</div>
+              <div class="timeline-body">
+                Mid-1 results for DSA, DBMS, and CO are now available under the Academic section.
+              </div>
+            </div>
+
+            <div class="timeline-item">
+              <div class="timeline-title">Attendance shortfall alert</div>
+              <div class="timeline-meta">Below 75% in 1 subject</div>
+              <div class="timeline-body">
+                You are advised to meet your class mentor and regularise attendance before the end of the month.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PROJECTS PANE -->
+        <div class="section-pane projects-pane">
+          <div class="section-title">Project updates</div>
+          <p class="section-subtitle">
+            Track your ongoing projects, reviews, and deployment status from idea to launch.
+          </p>
+
+          <div class="badge-row">
+            <div class="badge">Mini project</div>
+            <div class="badge">Major project</div>
+            <div class="badge">Hackathons</div>
+          </div>
+
+          <div class="timeline">
+            <div class="timeline-item">
+              <div class="timeline-title">Portal v1.0 UI freeze</div>
+              <div class="timeline-meta">Capstone · Frontend milestone</div>
+              <div class="timeline-body">
+                Design for the Develop student portal dashboard is approved. Backend integration starts next sprint.
+              </div>
+            </div>
+
+            <div class="timeline-item">
+              <div class="timeline-title">API integration review</div>
+              <div class="timeline-meta">Mentor meet · Friday</div>
+              <div class="timeline-body">
+                Demo your REST APIs for attendance, grades, and login flows with token-based authentication.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ====== FOOTER ====== -->
+  <footer class="footer">
+    <span>&copy; 2026 Develop Portal. All rights reserved.</span>
+    <span>Built for <span class="highlight">students</span> who ship.</span>
+  </footer>
+</body>
+</html>
